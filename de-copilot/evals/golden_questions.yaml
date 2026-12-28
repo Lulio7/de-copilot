@@ -1,0 +1,19 @@
+# Questions with reference SQL. Compare the RESULT, not the SQL text.
+- id: q01
+  question: "How many customers are registered?"
+  sql: "SELECT count(*) FROM sales.customers"
+- id: q02
+  question: "How many products are there per category?"
+  sql: "SELECT category, count(*) FROM sales.products GROUP BY category ORDER BY category"
+- id: q03
+  question: "Which emails are duplicated, ignoring case and spaces?"
+  sql: "SELECT lower(trim(email)) AS email, count(*) FROM sales.customers WHERE email IS NOT NULL GROUP BY 1 HAVING count(*) > 1 ORDER BY 1"
+- id: q04
+  question: "Which orders have a negative or zero quantity?"
+  sql: "SELECT order_code, quantity FROM sales.orders WHERE quantity <= 0 ORDER BY order_code"
+- id: q05
+  question: "What are the top 5 products by units sold, counting only positive quantities and excluding duplicate orders?"
+  sql: "WITH o AS (SELECT DISTINCT order_code, product_id, quantity FROM sales.orders WHERE quantity > 0) SELECT p.name, sum(o.quantity) AS units FROM o JOIN sales.products p USING (product_id) GROUP BY p.name ORDER BY units DESC, p.name LIMIT 5"
+- id: q06
+  question: "Which load_daily_sales runs failed, and with what errors?"
+  sql: "SELECT run_id, started_at, error_message FROM etl.pipeline_runs WHERE pipeline_name = 'load_daily_sales' AND status = 'failed' ORDER BY run_id"
