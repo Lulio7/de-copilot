@@ -22,6 +22,20 @@ In PowerShell, the last command is:
 
 To rebuild the database from scratch (deletes the data): `docker compose down -v`.
 
+## ETL pipeline
+`load_daily_sales` loads a daily CSV into `sales.orders`.
+
+```bash
+python pipelines/load_daily_sales.py data/samples/sales_2026-12-25.csv
+```
+
+- Raw data is staged as text, then validated.
+- Bad rows go to `etl.rejected_rows` with a reason.
+- Upsert by `order_code`: reloading a file does not duplicate rows.
+- Every run is logged in `etl.pipeline_runs`.
+
+Design: [docs/etl_design.md](docs/etl_design.md).
+
 ## Data
 Synthetic and reproducible (`scripts/generate_data.py`), with quality errors seeded on purpose.
 
