@@ -1,6 +1,6 @@
 # load_daily_sales pipeline
-Daily load (06:00) of sales into sales.orders. Current state: the history in etl.pipeline_runs is simulated;
-the real pipeline is built in stage 2.
+Daily load of sales into sales.orders, implemented in pipelines/load_daily_sales.py.
+Runs 1 to 30 in etl.pipeline_runs are simulated history; later runs are real.
 
 | Error | Likely cause | Action |
 |---|---|---|
