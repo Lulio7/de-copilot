@@ -2,7 +2,7 @@
 
 An assistant to explore a database, generate SQL, check data quality and diagnose pipeline failures.
 
-Status: stage 1 of 8 (see [docs/roadmap.md](docs/roadmap.md)).
+Status: stage 2 of 8 (see [docs/roadmap.md](docs/roadmap.md)).
 
 ## Setup
 Requirements: Docker, Python 3.11+, Git and an OpenAI API key.

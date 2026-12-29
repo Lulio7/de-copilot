@@ -2,3 +2,4 @@ openai
 psycopg[binary]
 python-dotenv
 pytest
+sqlglot
