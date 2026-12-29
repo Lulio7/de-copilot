@@ -67,6 +67,28 @@ def validate_sql(conn, sql):
     return {"valid": True}
 
 
+def run_query(conn, sql, max_rows=50):
+    """Validate the query, run it and return at most max_rows rows."""
+    check = validate_sql(conn, sql)
+    if not check["valid"]:
+        return check
+    try:
+        with conn.transaction():
+            # A cursor lets us fetch only the rows we need, even if the table is huge.
+            conn.execute("DECLARE copilot_cursor CURSOR FOR " + sql, prepare=True)
+            result = conn.execute(f"FETCH {int(max_rows) + 1} FROM copilot_cursor", prepare=False)
+            columns = [column.name for column in result.description]
+            rows = result.fetchall()
+    except psycopg.DatabaseError as error:
+        return {"valid": False, "error": error.diag.message_primary}
+    return {
+        "valid": True,
+        "columns": columns,
+        "rows": [list(row) for row in rows[:max_rows]],
+        "truncated": len(rows) > max_rows,
+    }
+
+
 if __name__ == "__main__":
     import json
     import sys
@@ -74,8 +96,10 @@ if __name__ == "__main__":
     from config import DATABASE_URL
 
     with psycopg.connect(DATABASE_URL) as connection:
-        if len(sys.argv) > 1:
-            result = validate_sql(connection, sys.argv[1])
+        if len(sys.argv) == 3 and sys.argv[1] == "validate":
+            result = validate_sql(connection, sys.argv[2])
+        elif len(sys.argv) == 3 and sys.argv[1] == "run":
+            result = run_query(connection, sys.argv[2])
         else:
             result = get_schema(connection)
-        print(json.dumps(result, indent=2))
+        print(json.dumps(result, indent=2, default=str))  # default=str handles dates and decimals
